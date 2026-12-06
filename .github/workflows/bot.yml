@@ -1,0 +1,55 @@
+name: Telegram bot
+
+# Каждые 5 минут забирает новые сообщения у бота и добавляет фото на сайт.
+# GitHub может запускать расписание с задержкой — иногда до 15–20 минут.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: telegram-bot
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install --quiet pillow
+
+      - name: Read new messages
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_IDS: ${{ secrets.TELEGRAM_ALLOWED_IDS }}
+          CHANGES_FILE: ${{ runner.temp }}/bot-state.json
+        run: python bot/bot.py
+
+      - name: Commit and publish
+        if: hashFiles(format('{0}/bot-state.json', runner.temp)) != ''
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          STATE: ${{ runner.temp }}/bot-state.json
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(python -c "import json;print(json.load(open('$STATE'))['changed'])")" = "True" ]; then
+            git config user.name "kkorollevaa-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A index.html img bot/added.json
+            git commit -m "Фото из Telegram-бота"
+            git push
+            # коммит от GITHUB_TOKEN сам публикацию не запускает — запускаем её явно
+            gh workflow run pages.yml --ref main
+          fi
+          python bot/bot.py finish "$STATE"
