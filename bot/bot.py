@@ -30,28 +30,33 @@ INDEX = os.path.join(SITE, "index.html")
 IMG_DIR = os.path.join(SITE, "img")
 LOG = os.path.join(SITE, "bot", "added.json")
 OWNERS = os.path.join(SITE, "bot", "owners.json")
+CATS_FILE = os.path.join(SITE, "bot", "categories.json")
 
 GRID_OPEN = '<div class="grid" id="grid">'
 MAX_SIDE = 1600
 COLOR_THRESHOLD = 9  # средняя «цветность» пикселя; у ч/б фото сайта ≤ 7, у цветных ≥ 10
 
-# слово в подписи → (категория на сайте, подпись на фото)
-CATEGORIES = [
-    (("студия", "студ", "studio"), "studio", "Студия"),
-    (("beauty", "бьюти", "портрет"), "beauty", "Beauty"),
-    (("образ", "editorial"), "editorial", "Образ"),
-    (("street", "стрит", "улица", "город"), "street", "Street"),
-    (("пары", "пара", "couple", "love", "лав"), "couple", "Пары"),
-    (("беременность", "беременная", "ожидание", "maternity"), "maternity", "Беременность"),
+# Категории портфолио. Хранятся в bot/categories.json, новые создаются из бота.
+# slug — фильтр на сайте, label — кнопка и подпись, words — слова для подписи к фото.
+DEFAULT_CATEGORIES = [
+    {"slug": "studio", "label": "Студия", "words": ["студия", "студ", "studio"]},
+    {"slug": "beauty", "label": "Beauty", "words": ["beauty", "бьюти", "портрет"]},
+    {"slug": "editorial", "label": "Образ", "words": ["образ", "editorial"]},
+    {"slug": "street", "label": "Street", "words": ["street", "стрит", "улица", "город"]},
+    {"slug": "couple", "label": "Пары", "words": ["пары", "пара", "couple", "love", "лав"]},
+    {"slug": "maternity", "label": "Беременность", "words": ["беременность", "беременная", "ожидание", "maternity"]},
 ]
+CATS = []  # загружается в process()
 COLOR_WORDS = ("цвет", "цветное", "color", "colour")
 BW_WORDS = ("чб", "ч/б", "bw", "монохром")
 
 HELP = (
     "Я добавляю фото в портфолио на сайте kkorollevaa.ru.\n\n"
-    "1. Нажмите кнопку категории внизу: Студия, Beauty, Образ, Street, Пары или Беременность.\n"
+    "1. Нажмите кнопку категории внизу.\n"
     "2. Пришлите фото — по одному или сразу несколько. Лучше файлом, так выше качество.\n\n"
     "Цветное фото или ч/б, я определю сам. Категорию можно написать и в подписи к фото.\n\n"
+    "➕ Новая категория — добавить свою категорию, она сразу появится фильтром на сайте\n"
+    "🗂 Категории — список категорий, можно удалить ненужную\n"
     "📋 Последние фото — список с кнопками, чтобы убрать любое фото\n"
     "↩️ Убрать последнее — убрать последнее добавленное\n"
     "/allow ID — дать доступ ещё одному человеку\n\n"
@@ -106,13 +111,78 @@ def save_owners(ids):
         json.dump(ids, f)
 
 
+def load_categories():
+    try:
+        with open(CATS_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return [dict(c) for c in DEFAULT_CATEGORIES]
+
+
+def save_categories(cats):
+    with open(CATS_FILE, "w", encoding="utf-8") as f:
+        json.dump(cats, f, ensure_ascii=False, indent=1)
+
+
+TRANSLIT = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+                    "a b v g d e e zh z i y k l m n o p r s t u f h ts ch sh sch _ y _ e yu ya".split()))
+TRANSLIT["ъ"] = TRANSLIT["ь"] = ""
+
+
+def make_slug(label, taken):
+    base = "".join(TRANSLIT.get(ch, ch) for ch in label.lower())
+    base = re.sub(r"[^a-z0-9]+", "-", base.replace("-", " ")).strip("-") or "cat"
+    slug, n = base, 2
+    while slug in taken:
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+def add_filter(slug, label):
+    with open(INDEX, encoding="utf-8") as f:
+        s = f.read()
+    btn = f'<button data-f="{slug}">{html.escape(label)}</button>'
+    anchor = '<button data-f="color">'
+    if anchor in s:
+        s = s.replace(anchor, btn + "\n      " + anchor, 1)
+    else:
+        s = s.replace('<div class="filters rv" id="filters">', '<div class="filters rv" id="filters">\n      ' + btn, 1)
+    with open(INDEX, "w", encoding="utf-8") as f:
+        f.write(s)
+
+
+def remove_filter(slug, label):
+    """Убирает фильтр с сайта; фото остаются во «Все» и других своих категориях."""
+    with open(INDEX, encoding="utf-8") as f:
+        s = f.read()
+    s = re.sub(r'\n\s*<button data-f="' + re.escape(slug) + r'">[^<]*</button>', "", s, count=1)
+    count = 0
+
+    def fix(m):
+        nonlocal count
+        fig = m.group(0)
+        cats = re.search(r'data-c="([^"]*)"', fig).group(1).split()
+        if slug not in cats:
+            return fig
+        count += 1
+        cats = [c for c in cats if c != slug]
+        fig = fig.replace(m.group(1), " ".join(cats), 1)
+        return fig.replace(f"<figcaption>{html.escape(label)}</figcaption>", "")
+
+    s = re.sub(r'<figure data-c="([^"]*)"[^>]*>.*?</figure>', fix, s, flags=re.S)
+    with open(INDEX, "w", encoding="utf-8") as f:
+        f.write(s)
+    return count
+
+
 def parse_caption(text):
     words = re.findall(r"[\w/]+", (text or "").lower())
     cats, label = [], None
-    for keys, cat, lab in CATEGORIES:
+    for c in CATS:
+        keys = set(c.get("words", [])) | {c["label"].lower()}
         if any(w.startswith(k) or w == k for w in words for k in keys):
-            cats.append(cat)
-            label = label or lab
+            cats.append(c["slug"])
+            label = label or c["label"]
     force = "color" if any(w in COLOR_WORDS for w in words) else "bw" if any(w in BW_WORDS for w in words) else None
     return cats, label, force
 
@@ -183,19 +253,25 @@ BTN_LIST = "📋 Последние фото"
 BTN_UNDO = "↩️ Убрать последнее"
 BTN_HELP = "❓ Помощь"
 BTN_NOCAT = "Без категории"
-CAT_BUTTONS = {lab: cat for _, cat, lab in CATEGORIES}
+BTN_NEWCAT = "➕ Новая категория"
+BTN_CATS = "🗂 Категории"
+BTN_CANCEL = "Отмена"
+ACTION_BUTTONS = {BTN_LIST, BTN_UNDO, BTN_HELP, BTN_NOCAT, BTN_NEWCAT, BTN_CATS, BTN_CANCEL}
 
-KEYBOARD = {
-    "keyboard": [
-        [{"text": "Студия"}, {"text": "Beauty"}, {"text": "Образ"}],
-        [{"text": "Street"}, {"text": "Пары"}, {"text": "Беременность"}],
+
+def keyboard():
+    labels = [c["label"] for c in CATS]
+    rows = [[{"text": t} for t in labels[i:i + 3]] for i in range(0, len(labels), 3)]
+    rows += [
+        [{"text": BTN_NEWCAT}, {"text": BTN_CATS}],
         [{"text": BTN_LIST}, {"text": BTN_UNDO}],
         [{"text": BTN_NOCAT}, {"text": BTN_HELP}],
-    ],
-    "resize_keyboard": True,
-    "is_persistent": True,
-    "input_field_placeholder": "Выберите категорию и пришлите фото",
-}
+    ]
+    return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True,
+            "input_field_placeholder": "Выберите категорию и пришлите фото"}
+
+
+CANCEL_KB = {"keyboard": [[{"text": BTN_CANCEL}]], "resize_keyboard": True}
 
 COMMANDS = [
     {"command": "start", "description": "Показать меню"},
@@ -241,6 +317,8 @@ def list_markup(entries):
 
 def process(updates):
     """Обрабатывает пачку обновлений. Возвращает (были ли изменения, ответы)."""
+    global CATS
+    CATS = load_categories()
     log = load_log()
     owners = load_owners()
     sess = load_session()
@@ -249,7 +327,7 @@ def process(updates):
     replies = []  # dict(chat_id, text[, reply_markup])
 
     def say(chat_id, text, markup=None):
-        r = {"chat_id": chat_id, "text": text, "reply_markup": markup or KEYBOARD}
+        r = {"chat_id": chat_id, "text": text, "reply_markup": markup or keyboard()}
         replies.append(r)
 
     def remove(name):
@@ -280,6 +358,24 @@ def process(updates):
             if uid not in ALLOWED and uid not in owners:
                 continue
             data = cq.get("data") or ""
+            if data.startswith("delcat:") or data.startswith("delcat!:"):
+                slug = data.split(":", 1)[1]
+                cat = next((c for c in CATS if c["slug"] == slug), None)
+                if not cat:
+                    say(chat_id, "Такой категории уже нет.")
+                elif data.startswith("delcat:"):
+                    say(chat_id, f"Удалить категорию «{cat['label']}»? Фото с сайта не пропадут, "
+                                 "просто останутся во «Все» без этого фильтра.",
+                        {"inline_keyboard": [[{"text": "Да, удалить", "callback_data": f"delcat!:{slug}"}]]})
+                else:
+                    n = remove_filter(slug, cat["label"])
+                    CATS[:] = [c for c in CATS if c["slug"] != slug]
+                    save_categories(CATS)
+                    for k in [k for k, v in sess.items() if v == cat["label"]]:
+                        sess.pop(k)
+                    changed = True
+                    say(chat_id, f"Категория «{cat['label']}» удалена. Фото в ней было: {n}, они остались во «Все».")
+                continue
             if data.startswith("del:"):
                 name = data[4:]
                 if remove(name):
@@ -309,11 +405,35 @@ def process(updates):
             continue
 
         fid = photo_file_id(m)
+        await_key = "await:" + uid
+        if sess.get(await_key) and not fid:
+            sess.pop(await_key)
+            name = re.sub(r"\s+", " ", text).strip()
+            if name == BTN_CANCEL or not name or name.startswith("/"):
+                say(chat_id, "Хорошо, новую категорию не создаю.")
+                continue
+            if len(name) > 30 or name in ACTION_BUTTONS:
+                say(chat_id, "Название должно быть короче 30 символов. Нажмите «➕ Новая категория» ещё раз.")
+                continue
+            if any(c["label"].lower() == name.lower() for c in CATS):
+                sess[uid] = next(c["label"] for c in CATS if c["label"].lower() == name.lower())
+                say(chat_id, f"Категория «{name}» уже есть — выбрала её. Присылайте фото.")
+                continue
+            slug = make_slug(name, {c["slug"] for c in CATS} | {"all", "color"})
+            CATS.append({"slug": slug, "label": name, "words": [name.lower()]})
+            save_categories(CATS)
+            add_filter(slug, name)
+            sess[uid] = name
+            changed = True
+            say(chat_id, f"Готово: категория «{name}» создана и появится фильтром на сайте через пару минут.\n"
+                         "Она уже выбрана — присылайте фото.")
+            continue
         if fid:
             caption = m.get("caption") or album_caption.get(m.get("media_group_id"), "")
             cats, label, force = parse_caption(caption)
-            if not cats and sess.get(uid):  # категория, выбранная кнопкой
-                cats, label = [CAT_BUTTONS[sess[uid]]], sess[uid]
+            chosen = next((c for c in CATS if c["label"] == sess.get(uid)), None)
+            if not cats and chosen:  # категория, выбранная кнопкой
+                cats, label = [chosen["slug"]], chosen["label"]
             name = time.strftime("tg-%Y%m%d-%H%M%S", time.gmtime(m["date"])) + f"-{m['message_id']}"
             try:
                 im = save_photo(download(fid), name)
@@ -327,7 +447,16 @@ def process(updates):
             log.append({"name": name, "cats": cats, "label": label, "date": m["date"]})
             changed = True
             added_by_chat.setdefault(chat_id, []).append((name, label, colored))
-        elif text in CAT_BUTTONS:
+        elif text == BTN_NEWCAT:
+            sess[await_key] = True
+            say(chat_id, "Как назвать новую категорию? Напишите название, например: Семья.", CANCEL_KB)
+        elif text == BTN_CATS:
+            say(chat_id, "Категории на сайте. Нажмите, чтобы удалить ненужную:",
+                {"inline_keyboard": [[{"text": f"✖️ {c['label']}", "callback_data": f"delcat:{c['slug']}"}]
+                                     for c in CATS]})
+        elif text == BTN_CANCEL:
+            say(chat_id, "Хорошо.")
+        elif any(c["label"] == text for c in CATS):
             sess[uid] = text
             say(chat_id, f"Категория «{text}». Присылайте фото — можно сразу несколько.\n"
                          "Лучше файлом, так выше качество.")
