@@ -1,10 +1,12 @@
 name: Telegram bot
 
-# Каждые 5 минут забирает новые сообщения у бота и добавляет фото на сайт.
-# GitHub может запускать расписание с задержкой — иногда до 15–20 минут.
+# Бот работает без перерыва: каждый запуск слушает Telegram ~5,5 часа и отвечает
+# сразу. Расписание раз в час нужно, чтобы следующий запуск ждал в очереди
+# и стартовал, как только закончится предыдущий (даже если GitHub опоздает с
+# расписанием, очередной запуск уже стоит в очереди).
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,11 +18,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  poll:
+  serve:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -34,27 +38,13 @@ jobs:
           echo "secret TELEGRAM_BOT_TOKEN задан: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}"
           echo "variable TELEGRAM_BOT_TOKEN задана: ${{ vars.TELEGRAM_BOT_TOKEN != '' }}"
 
-      - name: Read new messages
+      - name: Run bot
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || vars.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_IDS: ${{ secrets.TELEGRAM_ALLOWED_IDS }}
-          CHANGES_FILE: bot/.state.json
-        run: python bot/bot.py
-
-      - name: Commit and publish
-        if: hashFiles('bot/.state.json') != ''
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || vars.TELEGRAM_BOT_TOKEN }}
-          STATE: bot/.state.json
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(python -c "import json;print(json.load(open('$STATE'))['changed'])")" = "True" ]; then
-            git config user.name "kkorollevaa-bot"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A -- index.html img bot
-            git commit -m "Фото из Telegram-бота"
-            git push
-            # коммит от GITHUB_TOKEN сам публикацию не запускает — запускаем её явно
-            gh workflow run pages.yml --ref main
-          fi
-          python bot/bot.py finish "$STATE"
+          git config user.name "kkorollevaa-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 5 ч 30 мин; лимит задания — 5 ч 50 мин, запас на завершение
+          python bot/bot.py serve 19800

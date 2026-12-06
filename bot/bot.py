@@ -61,7 +61,7 @@ HELP = (
     "↩️ Убрать последнее — убрать последнее добавленное\n"
     "💰 Цены — посмотреть и изменить цены на сайте\n"
     "/allow ID — дать доступ ещё одному человеку\n\n"
-    "Я проверяю сообщения раз в несколько минут, поэтому отвечаю не сразу."
+    "Обычно отвечаю за несколько секунд."
 )
 
 
@@ -70,7 +70,7 @@ HELP = (
 def api(method, **params):
     data = urllib.parse.urlencode(params).encode() if params else None
     req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=data)
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=int(params.get("timeout", 0)) + 30) as r:
         res = json.load(r)
     if not res.get("ok"):
         raise RuntimeError(f"{method}: {res}")
@@ -719,8 +719,111 @@ def finish(state_file):
             print("sendMessage failed:", e, file=sys.stderr)
 
 
+# ---------- постоянная работа ----------
+
+def git(*args, check=True):
+    import subprocess
+    r = subprocess.run(["git", "-C", SITE, *args], capture_output=True, text=True)
+    if check and r.returncode:
+        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
+    return r
+
+
+def publish():
+    """Коммитит изменения, отправляет на GitHub и запускает публикацию сайта."""
+    import subprocess
+    git("add", "-A", "--", "index.html", "img", "bot")
+    if not git("diff", "--cached", "--quiet", check=False).returncode:
+        return
+    files = git("diff", "--cached", "--name-only").stdout.split()
+    site_changed = any(f == "index.html" or f.startswith("img/") for f in files)
+    git("commit", "-q", "-m", "Изменения из Telegram-бота" if site_changed else "Бот: служебные данные")
+    for attempt in range(5):
+        if git("push", "-q", "origin", "HEAD:main", check=False).returncode == 0:
+            break
+        git("pull", "-q", "--rebase", "origin", "main", check=False)
+        time.sleep(2 * (attempt + 1))
+    else:
+        raise RuntimeError("не получилось отправить изменения на GitHub")
+    if not site_changed:
+        return
+    # коммит от GITHUB_TOKEN сам публикацию не запускает — запускаем её явно
+    for attempt in range(3):
+        try:
+            if subprocess.run(["gh", "workflow", "run", "pages.yml", "--ref", "main"]).returncode == 0:
+                break
+        except FileNotFoundError:
+            print("gh не установлен — публикацию не запускаю", file=sys.stderr)
+            break
+        time.sleep(10)
+
+
+def send(replies):
+    for r in replies:
+        params = {"chat_id": r["chat_id"], "text": r["text"]}
+        if r.get("reply_markup"):
+            params["reply_markup"] = json.dumps(r["reply_markup"], ensure_ascii=False)
+        for attempt in range(3):
+            try:
+                api("sendMessage", **params)
+                break
+            except Exception as e:
+                print("sendMessage failed:", e, file=sys.stderr)
+                time.sleep(3)
+
+
+def serve(seconds):
+    """Работает без перерыва заданное время: ждёт сообщения и отвечает сразу.
+
+    Сообщения подтверждаются у Telegram только после того, как изменения
+    отправлены на GitHub, — если запуск прервётся, они обработаются заново.
+    """
+    if not TOKEN:
+        print("TELEGRAM_BOT_TOKEN не задан — пропускаю.")
+        return
+    try:
+        api("setMyCommands", commands=json.dumps(COMMANDS, ensure_ascii=False))
+    except Exception as e:
+        print("setMyCommands failed:", e, file=sys.stderr)
+    end = time.time() + seconds
+    offset = None
+    errors = 0
+    while time.time() < end:
+        try:
+            params = {"timeout": 50, "allowed_updates": '["message","callback_query"]'}
+            if offset is not None:
+                params["offset"] = offset
+            updates = api("getUpdates", **params)
+            if not updates:
+                errors = 0
+                continue
+            git("pull", "-q", "--rebase", "origin", "main", check=False)  # свежая версия сайта
+            changed, replies = process(updates)
+            if changed:
+                publish()
+            offset = updates[-1]["update_id"] + 1
+            send(replies)
+            print(time.strftime("%H:%M:%S"), f"обновлений: {len(updates)}, изменения: {changed}", flush=True)
+            errors = 0
+        except Exception as e:
+            errors += 1
+            print("ошибка:", e, file=sys.stderr, flush=True)
+            # откатываемся к версии на GitHub: сообщения не подтверждены и обработаются заново
+            git("fetch", "-q", "origin", "main", check=False)
+            git("reset", "-q", "--hard", "origin/main", check=False)
+            git("clean", "-fq", "--", "img", check=False)
+            time.sleep(min(60, 5 * errors))
+    if offset is not None:
+        try:
+            api("getUpdates", offset=offset, timeout=0)  # подтверждаем последние сообщения
+        except Exception:
+            pass
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "finish":
         finish(sys.argv[2])
+    elif len(sys.argv) > 1 and sys.argv[1] == "serve":
+        serve(int(sys.argv[2]) if len(sys.argv) > 2 else 5 * 3600)
     else:
         main()
