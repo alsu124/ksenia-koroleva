@@ -13,13 +13,16 @@
 Альбом из нескольких фото с одной подписью тоже работает.
 
 Команды: `/list` — последние фото, `/undo` — убрать последнее,
-`/delete имя` — убрать конкретное.
+`/delete имя` — убрать конкретное, `/allow ID` — дать доступ.
 
 ## Настройка (один раз)
 
-В репозитории: Settings → Secrets and variables → Actions → New repository secret.
+1. В репозитории: Settings → Secrets and variables → Actions → New repository secret,
+   имя `TELEGRAM_BOT_TOKEN`, значение — токен от @BotFather.
+2. Напишите боту `/start`. Первый, кто это сделает, станет владельцем бота
+   (его ID сохраняется в `bot/owners.json`).
+3. Дать доступ ещё кому-то: человек пишет боту и получает свой ID,
+   владелец отправляет `/allow ID`.
 
-- `TELEGRAM_BOT_TOKEN` — токен от @BotFather.
-- `TELEGRAM_ALLOWED_IDS` — Telegram ID тех, кому можно добавлять фото,
-  через запятую. Свой ID бот пришлёт в ответ на любое сообщение,
-  пока доступа нет.
+Необязательно: секрет `TELEGRAM_ALLOWED_IDS` — ID через запятую, которым
+доступ разрешён всегда.

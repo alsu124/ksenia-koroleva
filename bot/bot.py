@@ -29,6 +29,7 @@ SITE = os.environ.get("SITE_DIR") or os.path.dirname(os.path.dirname(os.path.abs
 INDEX = os.path.join(SITE, "index.html")
 IMG_DIR = os.path.join(SITE, "img")
 LOG = os.path.join(SITE, "bot", "added.json")
+OWNERS = os.path.join(SITE, "bot", "owners.json")
 
 GRID_OPEN = '<div class="grid" id="grid">'
 MAX_SIDE = 1600
@@ -56,7 +57,8 @@ HELP = (
     "Команды:\n"
     "/list — последние добавленные фото\n"
     "/undo — убрать последнее добавленное фото\n"
-    "/delete имя — убрать фото по имени из /list\n\n"
+    "/delete имя — убрать фото по имени из /list\n"
+    "/allow ID — дать доступ ещё одному человеку\n\n"
     "Я проверяю сообщения раз в несколько минут, поэтому отвечаю не сразу. "
     "После ответа фото появится на сайте примерно через 2 минуты."
 )
@@ -101,6 +103,19 @@ def save_log(log):
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     with open(LOG, "w", encoding="utf-8") as f:
         json.dump(log, f, ensure_ascii=False, indent=1)
+
+
+def load_owners():
+    try:
+        with open(OWNERS, encoding="utf-8") as f:
+            return [str(x) for x in json.load(f)]
+    except FileNotFoundError:
+        return []
+
+
+def save_owners(ids):
+    with open(OWNERS, "w", encoding="utf-8") as f:
+        json.dump(ids, f)
 
 
 def parse_caption(text):
@@ -185,6 +200,7 @@ def process(updates):
         if m.get("media_group_id") and m.get("caption"):
             album_caption[m["media_group_id"]] = m["caption"]
 
+    owners = load_owners()
     added_by_chat = {}
     for u in updates:
         m = u.get("message")
@@ -192,13 +208,20 @@ def process(updates):
             continue
         chat_id = m["chat"]["id"]
         uid = str((m.get("from") or {}).get("id", ""))
-        if uid not in ALLOWED:
+        text = (m.get("text") or "").strip()
+        # первый, кто напишет боту /start, становится его владельцем
+        if not ALLOWED and not owners and uid and text.startswith("/start"):
+            owners = [uid]
+            save_owners(owners)
+            changed = True
+            replies.append((chat_id, "Готово, теперь вы владелец бота — только вы можете добавлять фото.\n"
+                                     "Чтобы дать доступ ещё кому-то, пусть этот человек напишет боту, "
+                                     "а вы отправьте /allow и его ID."))
+        if uid not in ALLOWED and uid not in owners:
             replies.append((chat_id, f"У вас нет доступа к этому боту.\nВаш Telegram ID: {uid}\n"
-                                     "Если это вы управляете сайтом — добавьте этот ID в секрет "
-                                     "TELEGRAM_ALLOWED_IDS на GitHub."))
+                                     "Перешлите этот ID владельцу бота — он сможет дать доступ командой /allow."))
             continue
 
-        text = (m.get("text") or "").strip()
         fid = photo_file_id(m)
 
         if fid:
@@ -217,6 +240,17 @@ def process(updates):
             log.append({"name": name, "cats": cats, "label": label, "date": m["date"]})
             changed = True
             added_by_chat.setdefault(chat_id, []).append((name, label, colored))
+        elif text.startswith("/allow"):
+            new = text.split(maxsplit=1)[1].strip() if len(text.split()) > 1 else ""
+            if not new.isdigit():
+                replies.append((chat_id, "Напишите так: /allow 123456789 (ID человек получит, написав боту)."))
+            elif new in owners or new in ALLOWED:
+                replies.append((chat_id, "У этого человека уже есть доступ."))
+            else:
+                owners.append(new)
+                save_owners(owners)
+                changed = True
+                replies.append((chat_id, f"Дала доступ пользователю {new}."))
         elif text.startswith(("/start", "/help")):
             replies.append((chat_id, HELP))
         elif text.startswith("/list"):

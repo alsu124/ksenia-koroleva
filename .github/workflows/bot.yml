@@ -46,7 +46,7 @@ jobs:
           if [ "$(python -c "import json;print(json.load(open('$STATE'))['changed'])")" = "True" ]; then
             git config user.name "kkorollevaa-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A index.html img bot/added.json
+            git add -A -- index.html img bot
             git commit -m "Фото из Telegram-бота"
             git push
             # коммит от GITHUB_TOKEN сам публикацию не запускает — запускаем её явно
