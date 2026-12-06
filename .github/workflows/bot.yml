@@ -38,14 +38,14 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || vars.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_IDS: ${{ secrets.TELEGRAM_ALLOWED_IDS }}
-          CHANGES_FILE: ${{ runner.temp }}/bot-state.json
+          CHANGES_FILE: bot/.state.json
         run: python bot/bot.py
 
       - name: Commit and publish
-        if: hashFiles(format('{0}/bot-state.json', runner.temp)) != ''
+        if: hashFiles('bot/.state.json') != ''
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || vars.TELEGRAM_BOT_TOKEN }}
-          STATE: ${{ runner.temp }}/bot-state.json
+          STATE: bot/.state.json
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$(python -c "import json;print(json.load(open('$STATE'))['changed'])")" = "True" ]; then
