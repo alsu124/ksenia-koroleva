@@ -29,9 +29,14 @@ jobs:
       - name: Install Pillow
         run: pip install --quiet pillow
 
+      - name: Check settings
+        run: |
+          echo "secret TELEGRAM_BOT_TOKEN задан: ${{ secrets.TELEGRAM_BOT_TOKEN != '' }}"
+          echo "variable TELEGRAM_BOT_TOKEN задана: ${{ vars.TELEGRAM_BOT_TOKEN != '' }}"
+
       - name: Read new messages
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || vars.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_IDS: ${{ secrets.TELEGRAM_ALLOWED_IDS }}
           CHANGES_FILE: ${{ runner.temp }}/bot-state.json
         run: python bot/bot.py
@@ -39,7 +44,7 @@ jobs:
       - name: Commit and publish
         if: hashFiles(format('{0}/bot-state.json', runner.temp)) != ''
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN || vars.TELEGRAM_BOT_TOKEN }}
           STATE: ${{ runner.temp }}/bot-state.json
           GH_TOKEN: ${{ github.token }}
         run: |
