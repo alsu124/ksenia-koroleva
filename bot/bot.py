@@ -59,6 +59,7 @@ HELP = (
     "🗂 Категории — список категорий, можно удалить ненужную\n"
     "📋 Последние фото — список с кнопками, чтобы убрать любое фото\n"
     "↩️ Убрать последнее — убрать последнее добавленное\n"
+    "💰 Цены — посмотреть и изменить цены на сайте\n"
     "/allow ID — дать доступ ещё одному человеку\n\n"
     "Я проверяю сообщения раз в несколько минут, поэтому отвечаю не сразу."
 )
@@ -236,6 +237,132 @@ def remove_from_grid(name):
     return True
 
 
+# ---------- цены ----------
+
+# Цены на сайте размечены атрибутом data-price="ключ". Одна цена может стоять
+# в нескольких местах (карточка, «Дополнительно», «Условия») — меняются все сразу.
+PRICES = [
+    ("studio", "Студия, 1 час"),
+    ("street30", "Street, 30 минут"),
+    ("street60", "Street, 1 час"),
+    ("couple", "Парная / семейная, 1 час"),
+    ("wedding", "Свадьба, 1 час"),
+    ("video", "Видео с монтажом"),
+    ("video_wed", "Видео к свадьбе"),
+    ("prepay", "Предоплата"),
+    ("prepay_wed", "Предоплата за свадьбу"),
+    ("urgent", "Срочная отдача"),
+    ("retouch", "Доп. ретушь, за фото"),
+    ("makeup", "Макияж + укладка"),
+    ("makeup_only", "Только макияж"),
+    ("studio_rent", "Аренда студии, 1 час"),
+    ("gift_photo", "Сертификат на съёмку"),
+    ("course", "Онлайн-обучение"),
+]
+PRICE_LABELS = dict(PRICES)
+# цены, которые попадают в карточку для Яндекса и Google (schema.org)
+LD_OFFERS = {
+    "studio": "Индивидуальная фотосессия в студии, 1 час",
+    "street30": "Street-фотосессия, 30 минут",
+    "couple": "Парная или семейная фотосессия, 1 час",
+    "wedding": "Свадебная съёмка, 1 час",
+}
+PRICE_RANGE_KEYS = ("studio", "street30", "street60", "couple", "wedding")
+
+
+def read_prices(s=None):
+    if s is None:
+        with open(INDEX, encoding="utf-8") as f:
+            s = f.read()
+    out = {}
+    for key, _ in PRICES:
+        m = re.search(r'data-price="' + key + r'"[^>]*>([^<]*)<', s)
+        if m:
+            out[key] = html.unescape(m.group(1)).strip()
+    return out
+
+
+def fmt_rub(n):
+    return f"{n:,}".replace(",", " ")
+
+
+def parse_price(text):
+    """«12000», «от 15 000», «1500-3000 руб» → «12 000 ₽», «от 15 000 ₽», «1 500–3 000 ₽». None — не понял."""
+    t = text.lower().replace("\u00a0", " ").strip()
+    prefix = ""
+    if t.startswith("от "):
+        prefix, t = "от ", t[3:]
+    t = re.sub(r"(₽|руб\.?|рублей|р\.?)\s*$", "", t).strip()
+    m = re.fullmatch(r"(\d[\d ]*)(?:\s*[-–—]\s*(\d[\d ]*))?", t)
+    if not m:
+        return None
+    nums = [int(x.replace(" ", "")) for x in m.groups() if x]
+    if any(n < 1 or n > 10_000_000 for n in nums) or (len(nums) == 2 and nums[0] >= nums[1]):
+        return None
+    return prefix + "–".join(fmt_rub(n) for n in nums) + " ₽"
+
+
+def first_number(value):
+    m = re.search(r"\d[\d ]*", value or "")
+    return int(m.group(0).replace(" ", "")) if m else None
+
+
+def sync_structured_data(s):
+    """Обновляет цены и вопросы-ответы в разметке schema.org под текущий текст сайта."""
+    prices = read_prices(s)
+    faq = []
+    for q, a in re.findall(r'<summary>(.*?)</summary><div class="ans"><p>(.*?)</p>', s, flags=re.S):
+        faq.append((html.unescape(re.sub(r"<[^>]+>", "", q)), html.unescape(re.sub(r"<[^>]+>", "", a))))
+
+    def fix(m):
+        try:
+            data = json.loads(m.group(1))
+        except ValueError:
+            return m.group(0)
+        kind = data.get("@type")
+        if kind == "ProfessionalService":
+            names = {v: k for k, v in LD_OFFERS.items()}
+            for offer in data.get("hasOfferCatalog", {}).get("itemListElement", []):
+                key = names.get(offer.get("name"))
+                n = first_number(prices.get(key)) if key else None
+                if n:
+                    offer["price"] = str(n)
+            nums = [first_number(prices.get(k)) for k in PRICE_RANGE_KEYS]
+            nums = [n for n in nums if n]
+            if nums:
+                data["priceRange"] = f"{min(nums)}–{max(nums)} ₽"
+        elif kind == "Course":
+            n = first_number(prices.get("course"))
+            if n and isinstance(data.get("offers"), dict):
+                data["offers"]["price"] = str(n)
+        elif kind == "FAQPage" and faq:
+            data["mainEntity"] = [{"@type": "Question", "name": q,
+                                   "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]
+        else:
+            return m.group(0)
+        return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
+
+    return re.sub(r'<script type="application/ld\+json">(.*?)</script>', fix, s, flags=re.S)
+
+
+def set_price(key, value):
+    """Меняет цену во всех местах сайта. Возвращает, сколько мест изменено."""
+    with open(INDEX, encoding="utf-8") as f:
+        s = f.read()
+    s, n = re.subn(r'(data-price="' + key + r'"[^>]*>)[^<]*(<)',
+                   lambda m: m.group(1) + html.escape(value) + m.group(2), s)
+    if n:
+        s = sync_structured_data(s)
+        with open(INDEX, "w", encoding="utf-8") as f:
+            f.write(s)
+    return n
+
+
+def prices_markup(prices):
+    return {"inline_keyboard": [[{"text": f"{label} — {prices[key]}", "callback_data": f"price:{key}"}]
+                                for key, label in PRICES if key in prices]}
+
+
 # ---------- обработка ----------
 
 def photo_file_id(msg):
@@ -256,7 +383,8 @@ BTN_NOCAT = "Без категории"
 BTN_NEWCAT = "➕ Новая категория"
 BTN_CATS = "🗂 Категории"
 BTN_CANCEL = "Отмена"
-ACTION_BUTTONS = {BTN_LIST, BTN_UNDO, BTN_HELP, BTN_NOCAT, BTN_NEWCAT, BTN_CATS, BTN_CANCEL}
+BTN_PRICES = "💰 Цены"
+ACTION_BUTTONS = {BTN_LIST, BTN_UNDO, BTN_HELP, BTN_NOCAT, BTN_NEWCAT, BTN_CATS, BTN_CANCEL, BTN_PRICES}
 
 
 def keyboard():
@@ -265,7 +393,7 @@ def keyboard():
     rows += [
         [{"text": BTN_NEWCAT}, {"text": BTN_CATS}],
         [{"text": BTN_LIST}, {"text": BTN_UNDO}],
-        [{"text": BTN_NOCAT}, {"text": BTN_HELP}],
+        [{"text": BTN_PRICES}, {"text": BTN_NOCAT}, {"text": BTN_HELP}],
     ]
     return {"keyboard": rows, "resize_keyboard": True, "is_persistent": True,
             "input_field_placeholder": "Выберите категорию и пришлите фото"}
@@ -277,6 +405,7 @@ COMMANDS = [
     {"command": "start", "description": "Показать меню"},
     {"command": "list", "description": "Последние добавленные фото"},
     {"command": "undo", "description": "Убрать последнее фото"},
+    {"command": "prices", "description": "Посмотреть и изменить цены"},
     {"command": "help", "description": "Как пользоваться"},
 ]
 
@@ -376,6 +505,16 @@ def process(updates):
                     changed = True
                     say(chat_id, f"Категория «{cat['label']}» удалена. Фото в ней было: {n}, они остались во «Все».")
                 continue
+            if data.startswith("price:"):
+                key = data[6:]
+                current = read_prices().get(key)
+                if key not in PRICE_LABELS or current is None:
+                    say(chat_id, "Этой цены на сайте не нашла.")
+                else:
+                    sess["price:" + uid] = key
+                    say(chat_id, f"{PRICE_LABELS[key]}. Сейчас на сайте: {current}\n\n"
+                                 "Напишите новую цену, например: 12000, от 15000 или 1500-3000.", CANCEL_KB)
+                continue
             if data.startswith("del:"):
                 name = data[4:]
                 if remove(name):
@@ -406,6 +545,28 @@ def process(updates):
 
         fid = photo_file_id(m)
         await_key = "await:" + uid
+        price_key = sess.pop("price:" + uid, None)
+        if price_key and not fid:
+            if text == BTN_CANCEL or not text or text.startswith("/") or text in ACTION_BUTTONS:
+                say(chat_id, "Хорошо, цену не меняю.")
+                if text == BTN_CANCEL or not text:
+                    continue
+            else:
+                value = parse_price(text)
+                if not value:
+                    sess["price:" + uid] = price_key
+                    say(chat_id, "Не поняла цену. Напишите только число, например: 12000, "
+                                 "от 15000 или 1500-3000. Или нажмите «Отмена».", CANCEL_KB)
+                    continue
+                n = set_price(price_key, value)
+                if n:
+                    changed = True
+                    where = "" if n == 1 else f" (обновила во всех местах сайта: {n})"
+                    say(chat_id, f"Готово: {PRICE_LABELS[price_key]} — {value}{where}.\n"
+                                 "На сайте появится примерно через 2 минуты.")
+                else:
+                    say(chat_id, "Не нашла эту цену на сайте, ничего не изменила.")
+                continue
         if sess.get(await_key) and not fid:
             sess.pop(await_key)
             name = re.sub(r"\s+", " ", text).strip()
@@ -454,6 +615,12 @@ def process(updates):
             say(chat_id, "Категории на сайте. Нажмите, чтобы удалить ненужную:",
                 {"inline_keyboard": [[{"text": f"✖️ {c['label']}", "callback_data": f"delcat:{c['slug']}"}]
                                      for c in CATS]})
+        elif text == BTN_PRICES or text.startswith("/prices"):
+            prices = read_prices()
+            if not prices:
+                say(chat_id, "Не нашла цен на сайте.")
+            else:
+                say(chat_id, "Цены на сайте. Нажмите на цену, чтобы её изменить:", prices_markup(prices))
         elif text == BTN_CANCEL:
             say(chat_id, "Хорошо.")
         elif any(c["label"] == text for c in CATS):

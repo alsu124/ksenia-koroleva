@@ -583,7 +583,7 @@ footer li a:hover{color:#fff}
         <p>Все уроки, чат с ученицами, разборы ваших работ и методическое пособие. В обучение постоянно добавляются новые видеоуроки — вы автоматически будете повышать свои знания.</p>
       </div>
       <div class="acts">
-        <div class="price"><small>Стоимость</small>от 15 000 ₽</div>
+        <div class="price"><small>Стоимость</small><span data-price="course">от 15 000 ₽</span></div>
         <a href="#" class="btn btn--fill" id="coursePay">Хочу на обучение <i class="arrow"></i></a>
         <a href="#booking" class="btn" data-service="Подарочный сертификат на обучение">Подарить обучение</a>
         <p class="legal-note">Оплачивая, вы принимаете условия <a href="oferta.html" target="_blank">договора оферты</a></p>
@@ -742,9 +742,9 @@ footer li a:hover{color:#fff}
         <div class="card__body">
           <div class="eyebrow">Индивидуальная</div>
           <h3>В студии</h3>
-          <div class="tariff"><span>1 час</span><b>10 000 ₽</b></div>
+          <div class="tariff"><span>1 час</span><b data-price="studio">10 000 ₽</b></div>
           <ul><li>10 фото в авторской ретуши</li><li>помощь с позированием</li><li>рекомендации по образу</li><li>готовность 3–5 дней</li></ul>
-          <div class="addon">+ видео с монтажом — <b>3 500 ₽</b><br>предоплата — 3 000 ₽</div>
+          <div class="addon">+ видео с монтажом — <b data-price="video">3 500 ₽</b><br>предоплата — <span data-price="prepay">3 000 ₽</span></div>
           <a href="#booking" class="btn" data-service="Индивидуальная в студии">Выбрать</a>
         </div>
       </article>
@@ -753,10 +753,10 @@ footer li a:hover{color:#fff}
         <div class="card__body">
           <div class="eyebrow">Индивидуальная</div>
           <h3>Street</h3>
-          <div class="tariff"><span>30 минут</span><b>7 000 ₽</b></div>
-          <div class="tariff"><span>1 час</span><b>10 000 ₽</b></div>
+          <div class="tariff"><span>30 минут</span><b data-price="street30">7 000 ₽</b></div>
+          <div class="tariff"><span>1 час</span><b data-price="street60">10 000 ₽</b></div>
           <ul><li>10 фото в авторской ретуши</li><li>подбор локации</li><li>помощь с позированием</li><li>готовность 3–5 дней</li></ul>
-          <div class="addon">+ видео с монтажом — <b>3 500 ₽</b><br>предоплата — 3 000 ₽</div>
+          <div class="addon">+ видео с монтажом — <b data-price="video">3 500 ₽</b><br>предоплата — <span data-price="prepay">3 000 ₽</span></div>
           <a href="#booking" class="btn" data-service="Индивидуальная street">Выбрать</a>
         </div>
       </article>
@@ -765,9 +765,9 @@ footer li a:hover{color:#fff}
         <div class="card__body">
           <div class="eyebrow">Для двоих и больше</div>
           <h3>Парная · Семейная</h3>
-          <div class="tariff"><span>1 час</span><b>12 000 ₽</b></div>
+          <div class="tariff"><span>1 час</span><b data-price="couple">12 000 ₽</b></div>
           <ul><li>12 фото в авторской ретуши</li><li>рекомендации по образам и локации</li><li>помощь с позированием</li><li>готовность 3–5 дней</li></ul>
-          <div class="addon">+ видео с монтажом — <b>3 500 ₽</b><br>предоплата — 3 000 ₽</div>
+          <div class="addon">+ видео с монтажом — <b data-price="video">3 500 ₽</b><br>предоплата — <span data-price="prepay">3 000 ₽</span></div>
           <a href="#booking" class="btn" data-service="Парная / семейная">Выбрать</a>
         </div>
       </article>
@@ -777,9 +777,9 @@ footer li a:hover{color:#fff}
         <div class="card__body">
           <div class="eyebrow">Свадебная</div>
           <h3>Свадьба</h3>
-          <div class="tariff"><span>1 час</span><b>15 000 ₽</b></div>
+          <div class="tariff"><span>1 час</span><b data-price="wedding">15 000 ₽</b></div>
           <ul><li>25 фото в авторской ретуши</li><li>рекомендации по образам и локации</li><li>помощь с позированием</li><li>готовность 3–5 дней</li></ul>
-          <div class="addon">+ видео с монтажом — <b>5 000 ₽</b><br>предоплата — 5 000 ₽</div>
+          <div class="addon">+ видео с монтажом — <b data-price="video_wed">5 000 ₽</b><br>предоплата — <span data-price="prepay_wed">5 000 ₽</span></div>
           <a href="#booking" class="btn" data-service="Свадебная">Выбрать</a>
         </div>
       </article>
@@ -792,11 +792,11 @@ footer li a:hover{color:#fff}
         <p class="rv d2">Цены на студию, макияж и укладку зависят от выбранных мастеров и локации — помогу подобрать под ваш бюджет.</p>
       </div>
       <ul class="ext-list rv d1">
-        <li><span>Видео с монтажом и обработкой<small>к любой съёмке · для свадьбы — 5 000 ₽</small></span><b>3 500 ₽</b></li>
-        <li><span>Дополнительная ретушь<small>от 5 фотографий</small></span><b>400 ₽ / фото</b></li>
-        <li><span>Срочная отдача фото<small>в тот же или на следующий день</small></span><b>5 000 ₽</b></li>
-        <li><span>Макияж + укладка<small>только макияж — 3 500 ₽</small></span><b>7 000 ₽</b></li>
-        <li><span>Аренда фотостудии<small>за 1 час, зависит от студии</small></span><b>1 500–3 000 ₽</b></li>
+        <li><span>Видео с монтажом и обработкой<small>к любой съёмке · для свадьбы — <span data-price="video_wed">5 000 ₽</span></small></span><b data-price="video">3 500 ₽</b></li>
+        <li><span>Дополнительная ретушь<small>от 5 фотографий</small></span><b><span data-price="retouch">400 ₽</span> / фото</b></li>
+        <li><span>Срочная отдача фото<small>в тот же или на следующий день</small></span><b data-price="urgent">5 000 ₽</b></li>
+        <li><span>Макияж + укладка<small>только макияж — <span data-price="makeup_only">3 500 ₽</span></small></span><b data-price="makeup">7 000 ₽</b></li>
+        <li><span>Аренда фотостудии<small>за 1 час, зависит от студии</small></span><b data-price="studio_rent">1 500–3 000 ₽</b></li>
       </ul>
     </div>
   </div>
@@ -810,8 +810,8 @@ footer li a:hover{color:#fff}
     <h2 class="h-l rv d1">Подарите <em>эмоции</em></h2>
     <p class="rv d2">Не просто съёмку, а возможность увидеть себя по-новому. Красивый сертификат на любую сумму — для близких, подруг и коллег.</p>
     <div class="gift-items rv d3">
-      <div><span>Фото- и видеосъёмка</span><b>от 10 000 ₽</b></div>
-      <div><span>Онлайн-обучение по фото и видео</span><b>от 15 000 ₽</b></div>
+      <div><span>Фото- и видеосъёмка</span><b data-price="gift_photo">от 10 000 ₽</b></div>
+      <div><span>Онлайн-обучение по фото и видео</span><b data-price="course">от 15 000 ₽</b></div>
     </div>
     <a href="#booking" class="btn btn--light rv d4" data-service="Подарочный сертификат">Заказать сертификат <i class="arrow"></i></a>
   </div>
@@ -826,12 +826,12 @@ footer li a:hover{color:#fff}
       <p class="rv d2">Если остались вопросы — напишите, отвечу лично.</p>
     </div>
     <div class="acc rv d1">
-      <details open><summary>Как забронировать дату?</summary><div class="ans"><p>Бронирование — по предоплате: 3 000 ₽ за индивидуальную, street и семейную съёмку, 5 000 ₽ — за свадебную. Реквизиты для перевода пришлю после заявки.</p></div></details>
+      <details open><summary>Как забронировать дату?</summary><div class="ans"><p>Бронирование — по предоплате: <span data-price="prepay">3 000 ₽</span> за индивидуальную, street и семейную съёмку, <span data-price="prepay_wed">5 000 ₽</span> — за свадебную. Реквизиты для перевода пришлю после заявки.</p></div></details>
       <details><summary>Можно ли вернуть предоплату?</summary><div class="ans"><p>Предоплата не возвращается — это оплата консультации перед съёмкой: подбор образа, локации, референсов, рекомендации специалистов.</p><p>Но съёмку можно один раз перенести, предупредив не менее чем за 3 дня.</p></div></details>
-      <details><summary>Когда будут готовы фотографии?</summary><div class="ans"><p>Ретушь — 3–5 дней, видео — до 5 дней. Нужно быстрее? Срочная отдача в тот же или на следующий день — 5 000 ₽.</p></div></details>
+      <details><summary>Когда будут готовы фотографии?</summary><div class="ans"><p>Ретушь — 3–5 дней, видео — до 5 дней. Нужно быстрее? Срочная отдача в тот же или на следующий день — <span data-price="urgent">5 000 ₽</span>.</p></div></details>
       <details><summary>Как получить исходники?</summary><div class="ans"><p>Все исходные кадры загружаются на диск wfolio и хранятся там 14 дней — не забудьте скачать.</p></div></details>
       <details><summary>Можно выбрать фото для ретуши самостоятельно?</summary><div class="ans"><p>Да. Пришлите выбранные кадры не позднее 3 дней с момента получения ссылки. После этого ретушь не выполняется или выполняется за доплату.</p></div></details>
-      <details><summary>Если нужно больше обработанных фото?</summary><div class="ans"><p>Дополнительная ретушь — 400 ₽ за фото, от 5 штук.</p></div></details>
+      <details><summary>Если нужно больше обработанных фото?</summary><div class="ans"><p>Дополнительная ретушь — <span data-price="retouch">400 ₽</span> за фото, от 5 штук.</p></div></details>
       <details><summary>Как проходит онлайн-обучение?</summary><div class="ans"><p>Уроки разложены по темам в закрытой Telegram-группе: смотрите в своём темпе с телефона. Есть чат активности, разбор работ учеников и методическое пособие.</p></div></details>
       <details><summary>Сколько действует доступ к обучению?</summary><div class="ans"><p>Навсегда. В обучение постоянно добавляются новые видеоуроки — они будут доступны и вам.</p></div></details>
       <details><summary>Я никогда не снималась. Получится?</summary><div class="ans"><p>Конечно. Я подсказываю каждую позу, помогаю с образом и создаю спокойную атмосферу — большинство моих гостей впервые перед камерой.</p></div></details>
