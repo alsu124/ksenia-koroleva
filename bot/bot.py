@@ -212,7 +212,7 @@ def add_to_grid(name, cats, label, w, h):
         s = f.read()
     if GRID_OPEN not in s:
         raise RuntimeError("в index.html не найдена сетка портфолио")
-    alt = html.escape(f"Фото: {label}" if label else "Фото из портфолио")
+    alt = html.escape(f"{label} — фотограф Ксения Королева, Казань" if label else "Фотосессия в Казани — фотограф Ксения Королева")
     cap = f"<figcaption>{html.escape(label)}</figcaption>" if label else ""
     fig = (f'\n      <figure data-c="{" ".join(cats + ["all"])}" data-bot="{name}">'
            f'<img src="img/{name}.webp" alt="{alt}" loading="lazy" width="{w}" height="{h}">{cap}</figure>')
