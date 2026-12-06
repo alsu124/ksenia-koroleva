@@ -386,6 +386,32 @@ footer li a:hover{color:#fff}
   .course-buy .price{text-align:left}
 }
 
+/* ---------- отзывы ---------- */
+.course-review{margin-top:clamp(70px,8vw,120px);display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3vw,48px);align-items:start}
+.course-review .q{font-family:var(--serif);font-size:clamp(90px,10vw,150px);line-height:.7;color:#6f6a64}
+.course-review blockquote{font-family:var(--serif);font-weight:300;font-size:clamp(22px,2.2vw,32px);line-height:1.35;color:#efedea;max-width:980px}
+.course-review blockquote em{color:#d8d1c9}
+.course-review cite{display:block;margin-top:24px;font-style:normal;font-family:var(--sans);font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:#9c958d}
+.reviews{padding:clamp(90px,11vw,160px) 0;background:var(--paper)}
+.rev-grid{columns:3;column-gap:22px}
+.rev{break-inside:avoid;background:#fff;border:1px solid var(--line);padding:clamp(26px,2.6vw,38px);margin-bottom:22px}
+.rev::before{content:"“";display:block;font-family:var(--serif);font-size:64px;line-height:.6;color:var(--taupe);margin-bottom:14px}
+.rev p{font-size:15.5px;line-height:1.7;color:var(--ink-2)}
+.rev span{display:block;margin-top:18px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.rev-short{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+.rev-short span{font-family:var(--serif);font-style:italic;font-size:clamp(19px,1.6vw,23px);color:var(--ink);border:1px solid var(--line);border-radius:40px;padding:10px 24px;background:#fff}
+.course-revs{margin-top:clamp(50px,6vw,80px)}
+.course-revs .s-head{margin-bottom:36px}
+.course-revs .s-head p{color:#a8a29b}
+.course-revs .rev{background:rgba(239,237,234,.04);border-color:rgba(239,237,234,.14)}
+.course-revs .rev::before{color:#6f6a64}
+.course-revs .rev p{color:#dcd8d3}
+.course-revs .rev span{color:#9c958d}
+.course-revs .rev-short span{background:transparent;border-color:rgba(239,237,234,.2);color:#efedea}
+@media (max-width:1100px){.rev-grid{columns:2}}
+.rev-more{display:none;margin-top:6px}
+.course-revs .rev-more{border-color:#efedea;color:#efedea}
+@media (max-width:640px){.rev-grid:not(.open) .rev:nth-child(n+5){display:none}.rev-more{display:inline-flex}.rev-grid.open+.rev-more{display:none}.rev-grid{columns:1}.course-review{grid-template-columns:1fr}.course-review .q{display:none}}
 @media (max-width:1180px){
   .price-grid{grid-template-columns:repeat(2,1fr)}
   .who-list{grid-template-columns:repeat(3,1fr)}
@@ -443,6 +469,7 @@ footer li a:hover{color:#fff}
     <li><a href="#portfolio">Портфолио</a></li>
     <li><a href="#about">Обо мне</a></li>
     <li><a href="#prices">Цены</a></li>
+    <li><a href="#reviews">Отзывы</a></li>
     <li><a href="#gift">Сертификаты</a></li>
     <li><a href="#faq">Условия</a></li>
   </ul>
@@ -454,6 +481,7 @@ footer li a:hover{color:#fff}
   <a href="#portfolio">Портфолио</a>
   <a href="#about">Обо мне</a>
   <a href="#prices">Цены</a>
+  <a href="#reviews">Отзывы</a>
   <a href="#gift">Сертификаты</a>
   <a href="#faq">Условия</a>
   <a href="#booking"><em>Записаться</em></a>
@@ -573,6 +601,40 @@ footer li a:hover{color:#fff}
       </div>
       <div class="bonus rv">
         <span>Чат активности</span><span>Разбор работ учеников</span><span>Методическое пособие</span><span>Служба заботы</span><span>Полезные сервисы</span>
+      </div>
+    </div>
+
+    <figure class="course-review rv">
+      <div class="q" aria-hidden="true">“</div>
+      <div>
+        <blockquote>Подруга, наставник, мотиватор, учитель и девушка, которой я восхищаюсь. <em>Быть твоей ученицей — это, знаешь, как быть избранной.</em> А делать с тобой проект — просто космос. Обучиться у лучших было моей целью 2023 года — и спасибо за бонус: дружбу с тобой.</blockquote>
+        <cite>Ученица Ксении</cite>
+      </div>
+    </figure>
+
+    <div class="course-revs" id="course-reviews">
+      <div class="s-head">
+        <div><div class="eyebrow rv">Отзывы учениц</div><h2 class="h-l rv d1">Что говорят <em>ученицы</em></h2></div>
+        <p class="rv d2">Сообщения из чата обучения и личной переписки. Сократили и убрали имена, смысл не меняли.</p>
+      </div>
+      <div class="rev-grid rv">
+        <figure class="rev"><p>Я из другого города и долго сомневалась, брать ли обучение: всё-таки онлайн, думала, без живого контакта будет сложно. В итоге я в полном восторге! Всё объясняешь очень понятно — ощущение, что ты рядом и ведёшь в процессе. Самым неожиданным стала поддержка: ты на связи, даёшь обратную связь, помогаешь, направляешь. Для онлайн-обучения это просто вау, я такого нигде не встречала. И за такую стоимость — что-то нереальное.</p><span>Ученица из другого города</span></figure>
+        <figure class="rev"><p>Я смотрела на Ксю и хотела так же — и какое счастье было, когда она начала преподавать. Это самое лучшее, что я могла пройти: настройки телефона, постановка руки, умение видеть необычное, позинг, цветокоррекция. А самое важное — она не просто обучила и забыла, она постоянно на связи. Спасибо, что научила снимать и кайфовать!</p><span>Ученица</span></figure>
+        <figure class="rev"><p>У Ксюши шикарное онлайн-обучение, где нет никакой воды — всё по факту. Я никогда раньше не брала никаких обучений, но тут доверилась и не ошиблась. С уверенностью скажу: у Ксюши можно научиться снимать или поднять свой уровень дальше.</p><span>Мобильный фотограф</span></figure>
+        <figure class="rev"><p>Пришла снимать в студию после долгого перерыва на стрите — и все схемы света вылетели из головы. Растерялась, но вспомнила, что у меня открыто твоё обучение. Всё подглядела — и такие крутые фотки получились! Это безумно удобно, всегда под рукой. Ты снова меня выручила.</p><span>Ученица</span></figure>
+        <figure class="rev"><p>Спасибо за твою базу! Даже после долгого перерыва я не боюсь: знаю, что у меня есть палочка-выручалочка, где я всегда найду ответы и помощь. Спасибо за новые уроки и фишки!</p><span>Ученица</span></figure>
+        <figure class="rev"><p>Я проходила много обучений, но чтобы получать столько пользы даже после окончания курса… Всё время новые фишки — как глоток свежего воздуха. Спасибо, что вдохновляешь, направляешь и подсказываешь.</p><span>Ученица</span></figure>
+        <figure class="rev"><p>Курс всегда актуален: ты постоянно добавляешь новинки и пополняешь его — это очень круто и ценно. Мы всегда остаёмся в тренде!</p><span>Ученица</span></figure>
+        <figure class="rev"><p>Я фотографирую давно, сейчас в декрете и решила улучшить навыки. Сказать, что я в шоке, — ничего не сказать: тут такая кладезь! Я уже столько нового для себя нашла.</p><span>Фотограф, мама в декрете</span></figure>
+        <figure class="rev"><p>Только что приобрела обучение и не могу оторваться! Я снимаю экспертов и поняла, что мне не хватает знаний по фото и ретуши. Спасибо за такой продукт и возможность!</p><span>Новая ученица</span></figure>
+        <figure class="rev"><p>Ты бы знала, как я пищала от восторга, когда смотрела фотографии. Не верю, что теперь смогу так сама! Безумно рада, что пришла к тебе.</p><span>Ученица</span></figure>
+      </div>
+      <button class="btn rev-more" type="button">Показать все отзывы</button>
+      <div class="rev-short rv">
+        <span>«Спасибо за обучение по мобильной съёмке — это крутой навык»</span>
+        <span>«Это просто лайфхак от тебя!»</span>
+        <span>«Сколько ещё Ксюша будет баловать нас своими уроками?!»</span>
+        <span>«Ты человечище! Уникальная!»</span>
       </div>
     </div>
 
@@ -808,6 +870,40 @@ footer li a:hover{color:#fff}
   </div>
 </section>
 
+<!-- REVIEWS -->
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="s-head">
+      <div><div class="eyebrow rv">Отзывы</div><h2 class="h-l rv d1">Что говорят <em>гостьи</em></h2></div>
+      <p class="rv d2">Сообщения, которые девушки присылают, получив готовые фотографии. Мы их немного сократили и убрали имена, смысл не меняли.</p>
+    </div>
+    <div class="rev-grid rv">
+        <figure class="rev"><p>Сложно описать словами те эмоции, которые ты даришь! Каждая твоя работа — это волшебство. Ты видишь нас по-другому, и благодаря тебе чувствуешь себя особенной. Мне очень нравится, какой меня видишь ты. Такой меня видишь только ты!</p><span>Отзыв клиентки</span></figure>
+        <figure class="rev"><p>Последняя фотосессия у меня была 12 лет назад, на свадьбе. Оказывается, так интересно смотреть на себя глазами другого человека — не на селфи в зеркале, а на фото, где только ты. Я всё время повторяла: «Неужели это я? Я такая красивая?» Рассматривала каждый кадр по 10 минут, как картину в галерее. Я никогда не ставила свою фотографию на заставку телефона — а ты стала человеком, который открыл меня мне самой.</p><span>Первая фотосессия</span></figure>
+        <figure class="rev"><p>Так здорово получилось — сижу, и слёзы на глазах. Такие красивые, тёплые и душевные фотографии. Съёмка прошла так легко! Столько тепла передать через фото, поймать нужные моменты — это прекрасно.</p><span>Отзыв клиентки</span></figure>
+        <figure class="rev"><p>Ты меняешь в первую очередь взгляд на себя. У тебя настолько мощная энергетика, что рядом с тобой девушки оживают и начинают расцветать. Всем к тебе на фотосессию, особенно стесняшкам. Лучше любого психолога!</p><span>Отзыв клиентки</span></figure>
+        <figure class="rev"><p>Не могу остановиться пересматривать фотографии — это безумно красиво. Стильно, очень душевно и искренне, тем более со своим ребёнком. Ты сделала их просто нереально круто! Не могу найти слов, чтобы описать своё состояние. Спасибо!</p><span>Съёмка с ребёнком</span></figure>
+        <figure class="rev"><p>Мужу тоже очень понравилось! Сказал, что влюбился заново. У тебя реально талант!</p><span>Отзыв клиентки</span></figure>
+        <figure class="rev"><p>Эта съёмка была какая-то особенная… На самом деле все фотосессии с тобой волшебные, но на этой я чувствовала внутри такой драйв, что не объяснить.</p><span>Отзыв клиентки</span></figure>
+        <figure class="rev"><p>Пересматриваю и снова окунаюсь в настроение дня съёмки. Настоящая весенняя съёмка! В очередной раз теряюсь и не знаю, что выложить. Ты волшебная — заряд, который ты даёшь, сравним разве что с влюблённостью.</p><span>Отзыв клиентки</span></figure>
+        <figure class="rev"><p>Не могу перестать пересматривать — это так красиво! Меня переполняет просто океан эмоций. Это такое большое счастье внутри. Благодарю тебя бесконечно!</p><span>Отзыв клиентки</span></figure>
+        <figure class="rev"><p>Ты талантище! Я такой себя не знала до тебя.</p><span>Отзыв клиентки</span></figure>
+    </div>
+    <button class="btn rev-more" type="button">Показать все отзывы</button>
+    <div class="rev-short rv">
+        <span>«Как красиво ты обрабатываешь — просто безумно»</span>
+        <span>«Ксюша, я восхитительна! Фотографии шикарные»</span>
+        <span>«Какие фотки! Это бомба. Не зря ждала»</span>
+        <span>«Просто вау! Я балдею»</span>
+        <span>«Это, конечно, бомба. Я в восторге»</span>
+        <span>«Нравлюсь себе очень, это прямо вау»</span>
+        <span>«О боги, Ксюш, великолепно!»</span>
+        <span>«Очень-очень счастлива»</span>
+        <span>«Бомба! Ксюша, приезжай в Стамбул»</span>
+    </div>
+  </div>
+</section>
+
 <!-- GIFT -->
 <section class="gift" id="gift">
   <div class="gift__img"><img class="rv-img" src="img/seated-color.webp" alt="Подарочный сертификат на фотосъёмку" loading="lazy"></div>
@@ -888,7 +984,7 @@ footer li a:hover{color:#fff}
   <div class="wrap">
     <div class="foot-top">
       <div><p class="h-m">Ксения Королева — фотограф. Студия, street, пары, свадьбы.</p></div>
-      <div><span class="eyebrow">Навигация</span><ul><li><a href="#course">Обучение</a></li><li><a href="#portfolio">Портфолио</a></li><li><a href="#prices">Цены</a></li><li><a href="#gift">Сертификаты</a></li><li><a href="#faq">Условия</a></li></ul></div>
+      <div><span class="eyebrow">Навигация</span><ul><li><a href="#course">Обучение</a></li><li><a href="#portfolio">Портфолио</a></li><li><a href="#prices">Цены</a></li><li><a href="#reviews">Отзывы</a></li><li><a href="#gift">Сертификаты</a></li><li><a href="#faq">Условия</a></li></ul></div>
       <div><span class="eyebrow">Связь</span><ul><li><a href="tel:+79274444303">+7 927 444-43-03</a></li><li><a href="https://wa.me/79274444303" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://t.me/+79274444303" target="_blank" rel="noopener">Telegram</a></li></ul></div>
       <div><span class="eyebrow">Соцсети</span><ul><li><a href="https://www.instagram.com/kkorollevaa/" target="_blank" rel="noopener">Instagram · @kkorollevaa</a></li></ul></div>
     </div>
@@ -980,6 +1076,7 @@ $$('#swatches button').forEach(b => b.onclick = () => {
 });
 
 /* course: оплата или заявка */
+document.querySelectorAll('.rev-more').forEach(b => b.addEventListener('click', () => b.previousElementSibling.classList.add('open')));
 $('#coursePay').addEventListener('click', e => {
   e.preventDefault();
   if (CONFIG.coursePayUrl) { window.open(CONFIG.coursePayUrl, '_blank'); return; }
