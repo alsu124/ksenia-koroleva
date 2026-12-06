@@ -51,6 +51,7 @@ em{font-family:var(--serif);font-style:italic;font-weight:300}
 
 .wrap{padding:0 var(--pad);max-width:1480px;margin:0 auto}
 section{position:relative}
+[id]{scroll-margin-top:72px}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:14px;padding:18px 34px;border:1px solid var(--ink);font-size:11px;letter-spacing:.26em;text-transform:uppercase;font-weight:500;position:relative;overflow:hidden;isolation:isolate;transition:color .5s var(--ease)}
@@ -308,6 +309,71 @@ footer li a:hover{color:#fff}
 .load{opacity:0;transform:translateY(30px);animation:load 1.3s var(--ease) forwards}
 @keyframes load{to{opacity:1;transform:none}}
 
+
+/* COURSE */
+.course{background:#2a1a10;color:#f3ebe3;padding:clamp(90px,11vw,170px) 0;overflow:hidden}
+.course .eyebrow{color:#c9a98c}
+.course .h-l em,.course .h-xl em{color:#e2c7ae}
+.course-top{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,6vw,110px);align-items:center}
+.course-top .h-xl{font-size:clamp(54px,8.4vw,132px);margin:22px 0 30px}
+.course-lead{font-size:clamp(17px,1.4vw,20px);color:#d9cbbf;max-width:560px}
+.course-lead b{color:#fff;font-weight:500}
+.course-cta{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin-top:44px}
+.course .btn{border-color:#f3ebe3;color:#f3ebe3}
+.course .btn::before{background:#f3ebe3}
+.course .btn:hover{color:#2a1a10}
+.course .btn--fill{background:#f3ebe3;color:#2a1a10}
+.course .btn--fill::before{background:#2a1a10}
+.course .btn--fill:hover{color:#f3ebe3}
+.course .link{color:#e2c7ae;border-color:#e2c7ae}
+.course-photos{position:relative;aspect-ratio:4/5}
+.course-photos img{position:absolute;object-fit:cover}
+.course-photos .p1{inset:0 18% 12% 0;width:82%;height:88%}
+.course-photos .p2{right:0;bottom:0;width:44%;height:46%;border:10px solid #2a1a10}
+.course-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:clamp(70px,8vw,120px) 0 0;border-top:1px solid rgba(243,235,227,.16);border-bottom:1px solid rgba(243,235,227,.16)}
+.course-stats div{padding:30px 24px 30px 0;border-right:1px solid rgba(243,235,227,.16);margin-right:24px}
+.course-stats div:last-child{border-right:0;margin-right:0}
+.course-stats b{display:block;font-family:var(--serif);font-weight:300;font-size:clamp(34px,3.4vw,52px);line-height:1;color:#fff;margin-bottom:10px}
+.course-stats span{font-size:13px;color:#bfae9f}
+.course-prog{margin-top:clamp(80px,9vw,140px)}
+.course-prog .s-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:50px}
+.course-prog .s-head p{color:#bfae9f;max-width:380px}
+.modules{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(243,235,227,.14);border:1px solid rgba(243,235,227,.14)}
+.module{background:#2a1a10;padding:clamp(30px,3.4vw,50px)}
+.module .num{font-size:15px;color:#c9a98c}
+.module h3{font-family:var(--serif);font-weight:400;font-size:clamp(28px,2.6vw,38px);line-height:1.1;margin:14px 0 22px;color:#fff}
+.module ul{list-style:none}
+.module li{padding:11px 0;border-top:1px solid rgba(243,235,227,.1);font-size:15px;color:#e0d4c9}
+.module li small{display:block;color:#a8968a;font-size:13px;margin-top:3px}
+.bonus{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.bonus span{border:1px solid rgba(243,235,227,.25);padding:10px 18px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#e0d4c9}
+.course-buy{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;margin-top:clamp(70px,8vw,120px);padding:clamp(34px,4vw,60px);background:#f3ebe3;color:#2a1a10}
+.course-buy .eyebrow{color:#8a6a52}
+.course-buy h3{font-family:var(--serif);font-weight:300;font-size:clamp(32px,3.6vw,54px);line-height:1.05;margin:14px 0 16px}
+.course-buy h3 em{color:#8a5a3a}
+.course-buy p{color:#5b4a3e;max-width:560px}
+.course-buy .price{font-family:var(--serif);font-size:clamp(40px,4.4vw,64px);font-weight:300;line-height:1;margin-bottom:22px;text-align:right}
+.course-buy .price small{display:block;font-family:var(--sans);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8a6a52;margin-bottom:10px}
+.course-buy .btn{border-color:#2a1a10;color:#2a1a10}
+.course-buy .btn::before{background:#2a1a10}
+.course-buy .btn:hover{color:#f3ebe3}
+.course-buy .btn--fill{background:#2a1a10;color:#f3ebe3}
+.course-buy .btn--fill::before{background:#f3ebe3}
+.course-buy .btn--fill:hover{color:#2a1a10}
+.course-buy .acts{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.course-buy .acts .btn{justify-content:center}
+@media (max-width:900px){
+  .course-top{grid-template-columns:1fr}
+  .course-photos{max-width:520px}
+  .course-stats{grid-template-columns:1fr 1fr}
+  .course-stats div:nth-child(2){border-right:0;margin-right:0}
+  .course-stats div:nth-child(-n+2){border-bottom:1px solid rgba(243,235,227,.16)}
+  .modules{grid-template-columns:1fr}
+  .course-prog .s-head{flex-direction:column;align-items:flex-start}
+  .course-buy{grid-template-columns:1fr}
+  .course-buy .price{text-align:left}
+}
+
 @media (max-width:1180px){
   .price-grid{grid-template-columns:repeat(2,1fr)}
   .who-list{grid-template-columns:repeat(3,1fr)}
@@ -361,6 +427,7 @@ footer li a:hover{color:#fff}
 <header class="nav" id="nav">
   <a href="#top" class="logo">K. Koroleva</a>
   <ul>
+    <li><a href="#course">Обучение</a></li>
     <li><a href="#portfolio">Портфолио</a></li>
     <li><a href="#about">Обо мне</a></li>
     <li><a href="#prices">Цены</a></li>
@@ -371,6 +438,7 @@ footer li a:hover{color:#fff}
   <button class="burger" id="burger" aria-label="Меню"><span></span><span></span></button>
 </header>
 <nav class="mobile-menu" id="mmenu">
+  <a href="#course">Обучение</a>
   <a href="#portfolio">Портфолио</a>
   <a href="#about">Обо мне</a>
   <a href="#prices">Цены</a>
@@ -390,7 +458,7 @@ footer li a:hover{color:#fff}
     <p class="hero__lead load" style="animation-delay:.3s">Съёмки в студии и на улице. Помогу с образом, локацией и позированием — вы просто будете собой, а я покажу вас по-новому.</p>
     <div class="hero__cta load" style="animation-delay:.45s">
       <a href="#booking" class="btn btn--fill">Записаться на съёмку <i class="arrow"></i></a>
-      <a href="#prices" class="link">Смотреть цены</a>
+      <a href="#course" class="link">Онлайн-обучение</a>
     </div>
     <div class="hero__meta load" style="animation-delay:.6s">
       <div><b>3–5 дней</b>готовность фото</div>
@@ -408,10 +476,108 @@ footer li a:hover{color:#fff}
 <!-- MARQUEE -->
 <div class="marquee" aria-hidden="true">
   <div class="marquee__track">
-    <span>портрет</span><span>студия</span><span>street</span><span>beauty</span><span>пары и семьи</span><span>свадьба</span><span>видео</span><span>контент для блога</span>
-    <span>портрет</span><span>студия</span><span>street</span><span>beauty</span><span>пары и семьи</span><span>свадьба</span><span>видео</span><span>контент для блога</span>
+    <span>онлайн-обучение</span><span>портрет</span><span>студия</span><span>street</span><span>beauty</span><span>пары и семьи</span><span>свадьба</span><span>видео</span><span>контент для блога</span>
+    <span>онлайн-обучение</span><span>портрет</span><span>студия</span><span>street</span><span>beauty</span><span>пары и семьи</span><span>свадьба</span><span>видео</span><span>контент для блога</span>
   </div>
 </div>
+
+
+<!-- COURSE -->
+<section class="course" id="course">
+  <div class="wrap">
+    <div class="course-top">
+      <div>
+        <div class="eyebrow rv">Онлайн-обучение · фото и видео</div>
+        <h2 class="h-xl rv d1">Снимайте <em>красиво</em> на телефон</h2>
+        <p class="course-lead rv d2">Это <b>полноценное обучение</b> фотографии и видео на телефон. После него вы станете настоящим профессионалом и с уверенностью будете делать свои красивые кадры — для себя и для клиентов.</p>
+        <p class="course-lead rv d2" style="margin-top:16px">Я собирала эти знания <b>более 5 лет</b> — их не найти в открытом доступе.</p>
+        <div class="course-cta rv d3">
+          <a href="#course-buy" class="btn btn--fill">Хочу на обучение <i class="arrow"></i></a>
+          <a href="#course-program" class="link">Смотреть программу</a>
+        </div>
+      </div>
+      <div class="course-photos">
+        <img class="p1 rv-img" src="img/brown-walk-color.webp" alt="Кадр Ксении Королевой" loading="lazy">
+        <img class="p2 rv-img d2" src="img/brown-portrait-color.webp" alt="" loading="lazy">
+      </div>
+    </div>
+
+    <div class="course-stats rv">
+      <div><b>5+ лет</b><span>опыта в одной программе</span></div>
+      <div><b>35+ тем</b><span>от настроек до первых клиентов</span></div>
+      <div><b>Навсегда</b><span>доступ к урокам без срока</span></div>
+      <div><b>Растёт</b><span>новые видеоуроки добавляются постоянно</span></div>
+    </div>
+
+    <div class="course-prog" id="course-program">
+      <div class="s-head">
+        <div><div class="eyebrow rv">Программа</div><h2 class="h-l rv d1">Что входит в <em>обучение</em></h2></div>
+        <p class="rv d2">Уроки собраны по темам в закрытой Telegram-группе — удобно смотреть с телефона и возвращаться к нужному в любой момент.</p>
+      </div>
+      <div class="modules rv">
+        <div class="module">
+          <span class="num">(01)</span><h3>Съёмка</h3>
+          <ul>
+            <li>Основы фото. Настройки камеры для фото и видео</li>
+            <li>Позинг и референсы</li>
+            <li>Насмотренность: где искать вдохновение</li>
+            <li>Street-съёмка: как снимать на улице<small>+ список street-локаций Казани</small></li>
+            <li>Искусственный свет: характеристики и оборудование</li>
+            <li>Схемы света: как провести съёмку в студии</li>
+            <li>Студии: правильная коммуникация с сотрудниками<small>+ список хороших студий Казани и других городов по запросу</small></li>
+          </ul>
+        </div>
+        <div class="module">
+          <span class="num">(02)</span><h3>Ретушь и видео</h3>
+          <ul>
+            <li>Ретушь фото<small>дорого, естественно и красиво; чистая белая циклорама; задний и передний фон; трендовые эффекты; как убрать лишние предметы</small></li>
+            <li>Как снимать стильные видео, от которых клиенты в восторге</li>
+            <li>Ретушь видео</li>
+            <li>Монтаж видео и музыка для видео</li>
+            <li>Шрифты</li>
+          </ul>
+        </div>
+        <div class="module">
+          <span class="num">(03)</span><h3>Клиенты и доход</h3>
+          <ul>
+            <li>Типы клиентов и правильная коммуникация с ними</li>
+            <li>Прайс: как правильно оформить и рассчитать</li>
+            <li>Предоплата: почему важно её брать</li>
+            <li>Допродажи: как повышать чек автоматически</li>
+            <li>Фотодень: как создать свой первый успешный</li>
+            <li>Форс-мажоры</li>
+          </ul>
+        </div>
+        <div class="module">
+          <span class="num">(04)</span><h3>Личный бренд</h3>
+          <ul>
+            <li>В чём ваша уникальность. Раскрытие личности</li>
+            <li>Авторский стиль</li>
+            <li>Инстаграм: как оформить и вести</li>
+            <li>Как сделать свой сайт</li>
+            <li>Мотивация</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bonus rv">
+        <span>Чат активности</span><span>Разбор работ учеников</span><span>Методическое пособие</span><span>Служба заботы</span><span>Полезные сервисы</span>
+      </div>
+    </div>
+
+    <div class="course-buy rv" id="course-buy">
+      <div>
+        <div class="eyebrow">Доступ навсегда</div>
+        <h3>Онлайн-обучение <em>по фото и видео</em></h3>
+        <p>Все уроки, чат с ученицами, разборы ваших работ и методическое пособие. В обучение постоянно добавляются новые видеоуроки — вы автоматически будете повышать свои знания.</p>
+      </div>
+      <div class="acts">
+        <div class="price"><small>Стоимость</small>от 15 000 ₽</div>
+        <a href="#" class="btn btn--fill" id="coursePay">Хочу на обучение <i class="arrow"></i></a>
+        <a href="#booking" class="btn" data-service="Подарочный сертификат на обучение">Подарить обучение</a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- MANIFEST -->
 <section class="manifest wrap">
@@ -632,7 +798,7 @@ footer li a:hover{color:#fff}
     <p class="rv d2">Не просто съёмку, а возможность увидеть себя по-новому. Красивый сертификат на любую сумму — для близких, подруг и коллег.</p>
     <div class="gift-items rv d3">
       <div><span>Фото- и видеосъёмка</span><b>от 10 000 ₽</b></div>
-      <div><span>Обучение мобильной съёмке</span><b>от 15 000 ₽</b></div>
+      <div><span>Онлайн-обучение по фото и видео</span><b>от 15 000 ₽</b></div>
     </div>
     <a href="#booking" class="btn btn--light rv d4" data-service="Подарочный сертификат">Заказать сертификат <i class="arrow"></i></a>
   </div>
@@ -653,6 +819,8 @@ footer li a:hover{color:#fff}
       <details><summary>Как получить исходники?</summary><div class="ans"><p>Все исходные кадры загружаются на диск wfolio и хранятся там 14 дней — не забудьте скачать.</p></div></details>
       <details><summary>Можно выбрать фото для ретуши самостоятельно?</summary><div class="ans"><p>Да. Пришлите выбранные кадры не позднее 3 дней с момента получения ссылки. После этого ретушь не выполняется или выполняется за доплату.</p></div></details>
       <details><summary>Если нужно больше обработанных фото?</summary><div class="ans"><p>Дополнительная ретушь — 400 ₽ за фото, от 5 штук.</p></div></details>
+      <details><summary>Как проходит онлайн-обучение?</summary><div class="ans"><p>Уроки разложены по темам в закрытой Telegram-группе: смотрите в своём темпе с телефона. Есть чат активности, разбор работ учеников и методическое пособие.</p></div></details>
+      <details><summary>Сколько действует доступ к обучению?</summary><div class="ans"><p>Навсегда. В обучение постоянно добавляются новые видеоуроки — они будут доступны и вам.</p></div></details>
       <details><summary>Я никогда не снималась. Получится?</summary><div class="ans"><p>Конечно. Я подсказываю каждую позу, помогаю с образом и создаю спокойную атмосферу — большинство моих гостей впервые перед камерой.</p></div></details>
     </div>
   </div>
@@ -676,7 +844,8 @@ footer li a:hover{color:#fff}
         <option>Парная / семейная</option>
         <option>Свадебная</option>
         <option>Подарочный сертификат</option>
-        <option>Обучение мобильной съёмке</option>
+        <option>Онлайн-обучение по фото и видео</option>
+        <option>Подарочный сертификат на обучение</option>
       </select><label for="fService">Формат</label></div>
       <div class="field fixed"><input id="fDate" name="date" type="date"><label for="fDate">Желаемая дата</label></div>
       <div class="field full"><textarea id="fMsg" name="msg" placeholder=" " rows="3"></textarea><label for="fMsg">Пожелания: образ, локация, видео, визажист…</label></div>
@@ -700,7 +869,7 @@ footer li a:hover{color:#fff}
   <div class="wrap">
     <div class="foot-top">
       <div><p class="h-m">Ксения Королева — фотограф. Студия, street, пары, свадьбы.</p></div>
-      <div><span class="eyebrow">Навигация</span><ul><li><a href="#portfolio">Портфолио</a></li><li><a href="#prices">Цены</a></li><li><a href="#gift">Сертификаты</a></li><li><a href="#faq">Условия</a></li></ul></div>
+      <div><span class="eyebrow">Навигация</span><ul><li><a href="#course">Обучение</a></li><li><a href="#portfolio">Портфолио</a></li><li><a href="#prices">Цены</a></li><li><a href="#gift">Сертификаты</a></li><li><a href="#faq">Условия</a></li></ul></div>
       <div><span class="eyebrow">Связь</span><ul><li><a href="tel:+79274444303">+7 927 444-43-03</a></li><li><a href="https://wa.me/79274444303" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://t.me/+79274444303" target="_blank" rel="noopener">Telegram</a></li></ul></div>
       <div><span class="eyebrow">Соцсети</span><ul><li><a href="https://www.instagram.com/kkorollevaa/" target="_blank" rel="noopener">Instagram · @kkorollevaa</a></li></ul></div>
     </div>
@@ -709,7 +878,7 @@ footer li a:hover{color:#fff}
   </div>
 </footer>
 
-<div class="m-cta" id="mcta"><a href="#booking" class="btn btn--fill">Записаться на съёмку</a></div>
+<div class="m-cta" id="mcta"><a href="#course-buy" class="btn btn--fill">Онлайн-обучение</a></div>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр фото">
   <img id="lbImg" alt="">
@@ -724,7 +893,10 @@ footer li a:hover{color:#fff}
 /* ==== НАСТРОЙКИ: контакты для заявок ==== */
 const CONFIG = {
   whatsapp: "79274444303",      // номер для WhatsApp без +
-  telegram: "+79274444303"      // username (без @) или номер с +
+  telegram: "+79274444303",     // username (без @) или номер с +
+  // Ссылка на оплату обучения (Prodamus / ЮKassa / Робокасса).
+  // Пока пусто — кнопка «Хочу на обучение» открывает WhatsApp с готовым сообщением.
+  coursePayUrl: ""
 };
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -785,6 +957,14 @@ cmp.addEventListener('pointerleave', () => drag = false);
 $$('#swatches button').forEach(b => b.onclick = () => {
   $$('#swatches button').forEach(x => x.classList.toggle('active', x === b));
   $('#cmpBw').src = b.dataset.bw; $('#cmpColor').src = b.dataset.c; cmp.style.setProperty('--pos','50%');
+});
+
+/* course: оплата или заявка */
+$('#coursePay').addEventListener('click', e => {
+  e.preventDefault();
+  if (CONFIG.coursePayUrl) { window.open(CONFIG.coursePayUrl, '_blank'); return; }
+  const text = 'Здравствуйте, Ксения! Хочу на онлайн-обучение по фото и видео. Расскажите, пожалуйста, как оплатить и получить доступ.';
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
 });
 
 /* preselect service from cards */
