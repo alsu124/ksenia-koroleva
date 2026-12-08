@@ -386,6 +386,28 @@ footer li a:hover{color:#fff}
   .course-buy .price{text-align:left}
 }
 
+.pay{padding:clamp(90px,11vw,160px) 0;background:var(--bg)}
+.pay-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(40px,6vw,110px);align-items:start}
+.pay-grid > div > p{margin-top:26px;max-width:460px;color:var(--ink-2)}
+.pay-notes{list-style:none;margin-top:30px;border-top:1px solid var(--line)}
+.pay-notes li{padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-2)}
+.pay-notes a,.pay-agree a{text-decoration:underline;text-underline-offset:3px}
+.pay-form{display:block!important;background:#fff;border:1px solid var(--line);padding:clamp(24px,3vw,44px)}
+.pay-item{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pay-item:first-child{padding-top:0}
+.pay-item input{width:18px;height:18px;accent-color:var(--ink)}
+.pay-item__t b{display:block;font-weight:500;color:var(--ink);font-size:15px}
+.pay-item__t small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.pay-item__p{font-family:var(--serif);font-size:24px;color:var(--ink);white-space:nowrap}
+.pay-agree{display:flex;gap:10px;align-items:flex-start;margin-top:22px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.pay-agree input{margin-top:3px;accent-color:var(--ink)}
+.pay-total{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 20px}
+.pay-total span{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.pay-total b{font-family:var(--serif);font-weight:300;font-size:clamp(36px,3.6vw,52px);color:var(--ink)}
+.pay-btn{width:100%;justify-content:center}
+.pay-btn[disabled]{opacity:.4;pointer-events:none}
+.pay-small{margin-top:14px;font-size:12px;color:var(--mute);text-align:center}
+@media (max-width:900px){.pay-grid{grid-template-columns:1fr}}
 /* ---------- отзывы ---------- */
 .course-review{margin-top:clamp(70px,8vw,120px);display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,3vw,48px);align-items:start}
 .course-review .q{font-family:var(--serif);font-size:clamp(90px,10vw,150px);line-height:.7;color:#6f6a64}
@@ -483,6 +505,7 @@ footer li a:hover{color:#fff}
   <a href="#prices">Цены</a>
   <a href="#reviews">Отзывы</a>
   <a href="#gift">Сертификаты</a>
+  <a href="#pay">Оплата</a>
   <a href="#faq">Условия</a>
   <a href="#booking"><em>Записаться</em></a>
   <span class="eyebrow">@kkorollevaa · фотограф</span>
@@ -646,8 +669,8 @@ footer li a:hover{color:#fff}
       </div>
       <div class="acts">
         <div class="price"><small>Стоимость</small><span data-price="course">от 15 000 ₽</span></div>
-        <a href="#" class="btn btn--fill" id="coursePay">Хочу на обучение <i class="arrow"></i></a>
-        <a href="#booking" class="btn" data-service="Подарочный сертификат на обучение">Подарить обучение</a>
+        <a href="#pay" class="btn btn--fill" id="coursePay" data-pay="course">Хочу на обучение <i class="arrow"></i></a>
+        <a href="#pay" class="btn" data-pay="gift_course">Подарить обучение</a>
         <p class="legal-note">Оплачивая, вы принимаете условия <a href="oferta.html" target="_blank">договора оферты</a></p>
       </div>
     </div>
@@ -915,7 +938,36 @@ footer li a:hover{color:#fff}
       <div><span>Фото- и видеосъёмка</span><b data-price="gift_photo">от 10 000 ₽</b></div>
       <div><span>Онлайн-обучение по фото и видео</span><b data-price="course">от 15 000 ₽</b></div>
     </div>
-    <a href="#booking" class="btn btn--light rv d4" data-service="Подарочный сертификат">Заказать сертификат <i class="arrow"></i></a>
+    <a href="#pay" class="btn btn--light rv d4" data-pay="gift_photo">Купить сертификат <i class="arrow"></i></a>
+  </div>
+</section>
+
+<!-- PAY -->
+<section class="pay" id="pay">
+  <div class="wrap pay-grid">
+    <div>
+      <div class="eyebrow rv">Онлайн-оплата</div>
+      <h2 class="h-l rv d1">Оплатить <em>онлайн</em></h2>
+      <p class="rv d2">Выберите, что хотите оплатить, и нажмите «Оплатить». Оплата проходит через ЮKassa — банковской картой или по СБП, чек придёт на почту.</p>
+      <ul class="pay-notes rv d3">
+        <li>Доступ к обучению — в течение 24 часов после оплаты</li>
+        <li>Сертификат и бронь даты — подтверждаю в WhatsApp или Telegram</li>
+        <li>Возврат — по условиям <a href="oferta.html" target="_blank">договора оферты</a></li>
+      </ul>
+    </div>
+    <form class="pay-form rv d1" id="payForm">
+      <div class="pay-list">
+        <label class="pay-item"><input type="radio" name="payItem" value="course" data-amount="15000" checked><span class="pay-item__t"><b>Онлайн-обучение по фото и видео</b><small>Доступ к урокам навсегда, чат учениц, разбор работ, пособие</small></span><span class="pay-item__p">15 000 ₽</span></label>
+        <label class="pay-item"><input type="radio" name="payItem" value="gift_course" data-amount="15000"><span class="pay-item__t"><b>Подарочный сертификат на обучение</b><small>Электронный сертификат придёт в WhatsApp или Telegram</small></span><span class="pay-item__p">15 000 ₽</span></label>
+        <label class="pay-item"><input type="radio" name="payItem" value="gift_photo" data-amount="10000"><span class="pay-item__t"><b>Подарочный сертификат на фотосъёмку</b><small>Индивидуальная съёмка 1 час в студии или на улице</small></span><span class="pay-item__p">10 000 ₽</span></label>
+        <label class="pay-item"><input type="radio" name="payItem" value="prepay" data-amount="3000"><span class="pay-item__t"><b>Предоплата за фотосессию</b><small>Бронь даты: индивидуальная, street, парная или семейная</small></span><span class="pay-item__p">3 000 ₽</span></label>
+        <label class="pay-item"><input type="radio" name="payItem" value="prepay_wed" data-amount="5000"><span class="pay-item__t"><b>Предоплата за свадебную съёмку</b><small>Бронь даты свадебной съёмки</small></span><span class="pay-item__p">5 000 ₽</span></label>
+      </div>
+      <label class="pay-agree"><input type="checkbox" id="payAgree" checked> <span>Я принимаю условия <a href="oferta.html" target="_blank">договора оферты</a> и <a href="privacy.html" target="_blank">политики конфиденциальности</a></span></label>
+      <div class="pay-total"><span>К оплате</span><b id="payTotal">15 000 ₽</b></div>
+      <button type="submit" class="btn btn--fill pay-btn">Оплатить <i class="arrow"></i></button>
+      <p class="pay-small">Платёжный сервис ЮKassa · Visa, Mastercard, МИР, СБП</p>
+    </form>
   </div>
 </section>
 
@@ -984,7 +1036,7 @@ footer li a:hover{color:#fff}
   <div class="wrap">
     <div class="foot-top">
       <div><p class="h-m">Ксения Королева — фотограф. Студия, street, пары, свадьбы.</p></div>
-      <div><span class="eyebrow">Навигация</span><ul><li><a href="#course">Обучение</a></li><li><a href="#portfolio">Портфолио</a></li><li><a href="#prices">Цены</a></li><li><a href="#reviews">Отзывы</a></li><li><a href="#gift">Сертификаты</a></li><li><a href="#faq">Условия</a></li></ul></div>
+      <div><span class="eyebrow">Навигация</span><ul><li><a href="#course">Обучение</a></li><li><a href="#portfolio">Портфолио</a></li><li><a href="#prices">Цены</a></li><li><a href="#reviews">Отзывы</a></li><li><a href="#gift">Сертификаты</a></li><li><a href="#pay">Оплата</a></li><li><a href="#faq">Условия</a></li></ul></div>
       <div><span class="eyebrow">Связь</span><ul><li><a href="tel:+79274444303">+7 927 444-43-03</a></li><li><a href="https://wa.me/79274444303" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="https://t.me/+79274444303" target="_blank" rel="noopener">Telegram</a></li></ul></div>
       <div><span class="eyebrow">Соцсети</span><ul><li><a href="https://www.instagram.com/kkorollevaa/" target="_blank" rel="noopener">Instagram · @kkorollevaa</a></li></ul></div>
     </div>
@@ -1010,9 +1062,15 @@ footer li a:hover{color:#fff}
 const CONFIG = {
   whatsapp: "79274444303",      // номер для WhatsApp без +
   telegram: "+79274444303",     // username (без @) или номер с +
-  // Ссылка на оплату обучения (Prodamus / ЮKassa / Робокасса).
-  // Пока пусто — кнопка «Хочу на обучение» открывает WhatsApp с готовым сообщением.
-  coursePayUrl: ""
+  // Платёжные ссылки ЮKassa для блока «Онлайн-оплата» (#pay).
+  // Пока ссылки нет — кнопка «Оплатить» открывает WhatsApp с готовым сообщением.
+  payLinks: {
+    course: "",       // Онлайн-обучение по фото и видео
+    gift_course: "",  // Подарочный сертификат на обучение
+    gift_photo: "",   // Подарочный сертификат на фотосъёмку
+    prepay: "",       // Предоплата за фотосессию
+    prepay_wed: ""    // Предоплата за свадебную съёмку
+  }
 };
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -1077,12 +1135,27 @@ $$('#swatches button').forEach(b => b.onclick = () => {
 
 /* course: оплата или заявка */
 document.querySelectorAll('.rev-more').forEach(b => b.addEventListener('click', () => b.previousElementSibling.classList.add('open')));
-$('#coursePay').addEventListener('click', e => {
+/* онлайн-оплата */
+const payForm = $('#payForm');
+const payPick = key => {
+  const r = payForm.querySelector(`input[name="payItem"][value="${key}"]`);
+  if (r) { r.checked = true; payForm.dispatchEvent(new Event('change')); }
+};
+payForm.addEventListener('change', () => {
+  const r = payForm.querySelector('input[name="payItem"]:checked');
+  $('#payTotal').textContent = r.closest('.pay-item').querySelector('.pay-item__p').textContent;
+  payForm.querySelector('.pay-btn').disabled = !$('#payAgree').checked;
+});
+payForm.addEventListener('submit', e => {
   e.preventDefault();
-  if (CONFIG.coursePayUrl) { window.open(CONFIG.coursePayUrl, '_blank'); return; }
-  const text = 'Здравствуйте, Ксения! Хочу на онлайн-обучение по фото и видео. Расскажите, пожалуйста, как оплатить и получить доступ.';
+  const r = payForm.querySelector('input[name="payItem"]:checked');
+  const url = CONFIG.payLinks[r.value];
+  if (url) { window.location.href = url; return; }
+  const title = r.closest('.pay-item').querySelector('b').textContent;
+  const text = `Здравствуйте, Ксения! Хочу оплатить: ${title} (${$('#payTotal').textContent}). Подскажите, пожалуйста, как оплатить.`;
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
 });
+$$('[data-pay]').forEach(a => a.addEventListener('click', () => payPick(a.dataset.pay)));
 
 /* preselect service from cards */
 $$('[data-service]').forEach(a => a.addEventListener('click', () => { $('#fService').value = a.dataset.service; }));
